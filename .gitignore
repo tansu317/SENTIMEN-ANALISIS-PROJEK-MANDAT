@@ -1,0 +1,9 @@
+node_modules/
+__pycache__/
+*.pyc
+.env
+.env.*
+github-recovery-codes.txt
+*.zip
+.DS_Store
+Thumbs.db

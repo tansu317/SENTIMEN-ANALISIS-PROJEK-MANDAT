@@ -1,0 +1,33 @@
+﻿app_name,app_short,n_all,n_info,share_info_%,skor_info,pos_%,neu_%,neg_%,Accuracy_skor,Accuracy_n,Relevance_skor,Relevance_n,Completeness_skor,Completeness_n,Timeliness_skor,Timeliness_n
+Pemutakhiran PK - BKKBN,Pemutakhiran PK BKKBN,992,75,7.6,15.3,6.7,17.3,76.0,18.8,16,57.1,7,10.3,34,11.1,45
+Info BMKG,Info BMKG,989,74,7.5,47.3,36.5,21.6,41.9,44.7,19,80.0,25,21.4,7,35.1,37
+SATUSEHAT - PeduliLindungi,SATUSEHAT,991,68,6.9,12.5,5.9,13.2,80.9,4.5,33,27.8,18,5.8,26,25.0,8
+Jaga - KPK,Jaga - KPK,995,52,5.2,26.9,13.5,26.9,59.6,22.2,9,38.2,17,19.2,26,27.8,9
+Cek Bansos - Kemensos,Cek Bansos,994,51,5.1,13.7,7.8,11.8,80.4,18.8,16,14.7,17,7.1,14,7.5,20
+SIGNAL - Samsat Digital Nasional,SIGNAL,996,51,5.1,27.5,21.6,11.8,66.7,10.9,23,46.0,25,5.6,9,10.0,5
+M-Pajak,M-Pajak,997,49,4.9,4.1,0.0,8.2,91.8,4.7,32,0.0,16,5.6,9,,0
+Digital Korlantas POLRI,Digital Korlantas,996,49,4.9,20.4,6.1,28.6,65.3,28.1,16,21.9,16,18.2,22,25.0,4
+Mobile JKN Faskes - BPJS Kesehatan,Mobile JKN Faskes,998,48,4.8,4.2,0.0,8.3,91.7,1.4,36,0.0,10,25.0,2,8.3,12
+M-Paspor,M-Paspor,997,45,4.5,8.9,4.4,8.9,86.7,10.0,20,10.0,10,10.0,20,10.0,10
+MyASN BKN,MyASN BKN,990,44,4.4,37.5,20.5,34.1,45.5,31.8,11,80.0,10,25.0,8,22.7,22
+OSS Indonesia - Kementrian Investasi,OSS Indonesia,1000,39,3.9,3.8,0.0,7.7,92.3,2.1,24,0.0,15,0.0,6,25.0,4
+SIMPKB,SIMPKB,987,38,3.9,76.3,71.1,10.5,18.4,50.0,2,85.0,30,33.3,3,61.1,9
+Mobile JKN,Mobile JKN,994,36,3.6,16.7,11.1,11.1,77.8,0.0,16,34.6,13,6.2,8,20.0,5
+Satudikti - Kemdikbud,Satudikti,406,35,8.6,34.3,22.9,22.9,54.3,37.5,8,75.0,10,15.0,20,50.0,3
+SIKS Mobile,SIKS Mobile,988,33,3.3,36.4,27.3,18.2,54.5,30.6,18,50.0,12,6.2,8,21.4,7
+Sentuh Tanahku - Kementrian ATR-BPR,Sentuh Tanahku,993,31,3.1,43.5,29.0,29.0,41.9,30.0,5,58.3,18,10.0,5,31.2,8
+AK23 Online by Pusinafis POLRI,AK23 Online,986,30,3.0,33.3,16.7,33.3,50.0,50.0,11,50.0,6,19.2,13,33.3,6
+Jamsostek Mobile - BPJSTKU,Jamsostek Mobile,992,29,2.9,29.3,13.8,31.0,55.2,4.2,12,71.4,7,21.4,7,25.0,6
+GTK Kemenag,GTK Kemenag,846,28,3.3,58.9,42.9,32.1,25.0,62.5,4,83.3,15,33.3,6,25.0,8
+Identitas Kependudukan Digital,IKD Digital,989,26,2.6,69.2,53.8,30.8,15.4,58.3,6,81.2,16,50.0,4,40.0,5
+MyPertamina,MyPertamina,992,25,2.5,6.0,0.0,12.0,88.0,8.3,12,0.0,5,12.5,4,0.0,8
+JAKI - Jakarta Kini,JAKI - Jakarta Kini,999,23,2.3,43.5,30.4,26.1,43.5,18.8,8,72.2,9,50.0,8,33.3,3
+BPKH Apps,BPKH Apps,360,19,5.3,63.2,52.6,21.1,26.3,20.0,5,80.0,10,71.4,7,25.0,2
+PLN Mobile,PLN Mobile,989,18,1.8,83.3,72.2,22.2,5.6,100.0,2,84.4,16,100.0,1,83.3,3
+POLRI PRESISI,POLRI PRESISI,994,17,1.7,20.6,17.6,5.9,76.5,7.1,7,60.0,5,0.0,3,0.0,2
+Pegadaian Digital,Pegadaian Digital,997,14,1.4,7.1,0.0,14.3,85.7,0.0,6,12.5,4,0.0,5,25.0,2
+IDENTIK PKH Kementan - Peruri,IDENTIK PKH,230,12,5.2,16.7,0.0,33.3,66.7,,0,50.0,2,25.0,4,6.2,8
+iPusnas,iPusnas,999,9,0.9,11.1,0.0,22.2,77.8,25.0,2,0.0,2,12.5,4,12.5,4
+Internal POLRI Presisi,Internal POLRI,969,4,0.4,62.5,25.0,75.0,0.0,66.7,3,50.0,1,50.0,1,,0
+SiCantik Cloud,SiCantik Cloud,63,1,1.6,0.0,0.0,0.0,100.0,,0,,0,,0,0.0,1
+JDIH Kemensos,JDIH Kemensos,26,1,3.8,100.0,100.0,0.0,0.0,,0,100.0,1,,0,,0

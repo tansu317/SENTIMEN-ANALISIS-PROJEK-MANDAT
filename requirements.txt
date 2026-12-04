@@ -1,0 +1,11 @@
+google-play-scraper
+pandas
+numpy
+scikit-learn
+matplotlib
+seaborn
+tqdm
+torch
+transformers
+langchain_community
+replicate
