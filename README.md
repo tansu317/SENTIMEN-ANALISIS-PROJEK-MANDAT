@@ -1,237 +1,211 @@
 # Kualitas Informasi Digital Pemerintah: Analisis Sentimen Ulasan
 
-Panduan menjalankan kode ini sesuai presentasi *Kualitas Layanan Digital Pemerintah - Analisis Sentimen (New Revision)*.
+Kode pendukung paper:
 
-Tugas paper yang dijawab kode ini:
+> *Kualitas Informasi Digital Pemerintah: Analisis Sentimen Ulasan Pengguna sebagai Instrumen Pengukuran Persepsi Kualitas Informasi Aplikasi Mobile Pemerintah pada Google Play Store*  
+> Kelas A — Kelompok 4 (Fasilkom UI)
 
-> Bagaimana analisis sentimen ulasan pengguna dapat digunakan untuk mengukur persepsi kualitas informasi pada aplikasi mobile pemerintah?
+Naskah final: [`paper/Kelas_A-Kelompok_4_Paper.pdf`](paper/Kelas_A-Kelompok_4_Paper.pdf)
 
-Tiga sub-pertanyaan:
+## Pertanyaan penelitian (sesuai paper final)
+
+Pertanyaan utama: bagaimana analisis sentimen ulasan pengguna dapat digunakan untuk mengukur persepsi kualitas informasi pada aplikasi mobile pemerintah?
 
 | Kode | Pertanyaan | Dijawab di langkah |
 |---|---|---|
-| RQ1 | Dimensi kualitas informasi apa yang muncul di ulasan? | 03b (topik LDA) dan 04 (isu serta dimensi) |
-| RQ2 | Bagaimana hasil Machine Learning dan LLM berbeda? | 03a, 03b, 03c, lalu dibandingkan di 05 |
-| RQ3 | Bagaimana sentimen tiap dimensi menjadi indikator perceived quality? | 05 |
+| **RQ1** | Dimensi kualitas informasi apa saja yang dapat diidentifikasi dan dikelompokkan dari ulasan pengguna? | `03b` (LDA) + `04` (isu & dimensi) |
+| **RQ2** | Bagaimana hasil klasifikasi sentimen berbasis ML supervised (**IndoBERT**) dan unsupervised (**K-Means**) berbeda dalam mengidentifikasi sentimen pengguna? | `03a`, `03b`, evaluasi vs gold di `05` |
+| **RQ3** | Bagaimana perbandingan persepsi kualitas informasi antaraplikasi (terbaik vs terburuk), dan keluhan negatif apa yang dapat dijadikan bahan evaluasi? | `05` (skor IQ per aplikasi) + baca ulang ulasan negatif |
 
-Pendekatan di slide: kuantitatif deskriptif. Sentimen adalah bukti persepsi pengguna, bukan angka kualitas data internal aplikasi.
+Pendekatan: kuantitatif deskriptif. Sentimen adalah bukti **persepsi** pengguna (PIQ), bukan ukuran kualitas data internal aplikasi.
 
-## Yang benar-benar dijalankan kode ini
+## Temuan ringkas paper (korpus final)
 
-Slide menyebut banyak model. Kode ini hanya menjalankan yang berikut.
+| Item | Angka |
+|---|---|
+| Aplikasi | 33 |
+| Ulasan mentah / bersih | 28.123 / **27.774** |
+| Maks. ulasan per app | 1.000 (terbaru, `lang=id`, `country=id`) |
+| Gold standard | 300 dilabeli 3 anotator → **221** masih di korpus final; Fleiss’ κ = **0,82** |
+| Sinyal 4 dimensi informasi | **3,9%** ulasan (`dim_info_any`) |
+| IndoBERT vs gold | akurasi **85,1%**, macro-F1 **0,724** |
+| K-Means vs gold | akurasi **37,1%**, macro-F1 **0,325** |
+| Kesepakatan IndoBERT–K-Means | agreement 29,8%; Cohen’s κ ≈ **0,10** |
+| Skor IQ (n≥30, 18 app) | SIMPKB **76,3** … OSS **3,8**, M-Pajak **4,1**, Mobile JKN Faskes **4,2** |
 
-| Skenario di slide | Yang dijalankan | Yang tidak dijalankan |
+Empat dimensi informasi: Wang & Strong (1996) — Accuracy, Relevance, Completeness, Timeliness.  
+Lima dimensi layanan pendukung: Reliability, Performance, Usability, Security & Trust, Support.
+
+## Yang dijalankan vs yang tidak
+
+| Skenario | Di paper / kode utama | Catatan |
 |---|---|---|
-| Machine Learning supervised | IndoBERT (`mdhugol/indonesia-bert-sentiment-classification`), inferensi tanpa training ulang | Naive Bayes, SVM, Random Forest |
-| Machine Learning unsupervised | K-Means (3 klaster) dan LDA | — |
-| AI Classification (LLM) | IBM Granite 3.3 8B Instruct lewat Replicate | GPT-4o, Claude, Gemini |
-| Sumber data | Google Play Store, bahasa Indonesia | App Store |
+| ML supervised | IndoBERT (`mdhugol/indonesia-bert-sentiment-classification`), inferensi | Tanpa training ulang |
+| ML unsupervised | K-Means (k=3) + LDA (8 topik) | Label sentimen klaster via leksikon, bukan rating |
+| Sumber data | Google Play Store, bahasa Indonesia | Bukan App Store |
+| LLM (Granite) | **Tidak** dipakai untuk jawaban RQ2/RQ3 di paper final | Skrip `03c_sentiment_llm.py` tetap ada untuk eksperimen opsional |
+| Naive Bayes / SVM / GPT-4o / Claude / Gemini | Tidak dijalankan | — |
 
-Empat dimensi informasi mengikuti Wang & Strong (1996): Accuracy, Relevance, Completeness, Timeliness. Lima dimensi layanan mengikuti DeLone & McLean serta Pham dkk.: Reliability, Performance, Usability, Security & Trust, Support.
+## Struktur repositori
+
+```text
+01_data_collection.py      # scrape Play Store
+02_preprocessing.py        # text_clean + template gold
+03a_sentiment_indobert.py   # RQ2 supervised
+03b_sentiment_unsup.py      # RQ2 unsupervised + LDA (RQ1)
+03c_sentiment_llm.py        # opsional (bukan temuan paper final)
+04_issue_extraction.py      # RQ1 kamus isu/dimensi
+05_quality_mapping.py       # RQ2 kappa/F1 + RQ3 skor
+common.py                   # path, konstanta, plot bantu
+colab_pipeline.ipynb        # notebook Google Colab
+requirements.txt
+paper/                      # naskah PDF final
+data_2/                     # luaran korpus final (~28k) — selaras paper
+figures_2/                  # grafik korpus final
+data/ , figures/            # putaran awal (~14k); boleh diabaikan untuk replikasi paper
+```
+
+Folder luaran dipilih lewat env (lihat `common.py`):
+
+| Mode | Env | Perintah tipikal |
+|---|---|---|
+| Putaran paper (disarankan) | `PIPELINE_DATA_DIR=data_2`, `PIPELINE_FIG_DIR=figures_2` | `--count 1000` |
+| Putaran awal | default `data/`, `figures/` | `--count 500` |
 
 ## Urutan kerja
 
 ```text
 01 kumpulkan ulasan
         |
-02 bersihkan teks
+02 bersihkan teks (+ template gold)
         |
         +-- 03a IndoBERT --------+
-        +-- 03b K-Means + LDA ---+--> 05 skor kualitas dan perbandingan metode
-        +-- 03c Granite (LLM) ---+
+        +-- 03b K-Means + LDA ---+--> 05 skor kualitas & evaluasi
         |
-04 tandai isu dan dimensi (boleh setelah 02, tidak menunggu 03)
+04 tandai isu dan dimensi (boleh setelah 02)
 ```
 
-03a, 03b, dan 03c saling independen. Langkah 05 memakai metode yang file hasilnya sudah ada. Langkah 04 wajib selesai sebelum 05.
+`03a` dan `03b` harus dijalankan pada **korpus bersih yang sama** (satu daftar `reviewId`) agar RQ2 adil.
 
-Jalankan dari folder proyek dengan Python yang sama. Di laptop ini:
+## Instalasi
 
 ```powershell
 & "C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe" -m pip install -r requirements.txt
 ```
 
-Jangan memakai `npm install`. Proyek ini Python. Paket harus terpasang di interpreter yang dipakai tombol Run, bukan di environment lain.
+Proyek ini Python (bukan `npm`). Paket harus terpasang di interpreter yang sama dengan yang menjalankan skrip.
 
-## 01 — Data collection
+## Replikasi hasil paper (putaran 2)
 
-**Menjawab bagian paper:** objek dan sumber data. Ulasan menjadi bukti persepsi, sesuai DeLone & McLean: kepuasan pengguna boleh dibaca dari umpan balik pengguna.
-
-**Yang dilakukan:** mengambil teks, rating, dan tanggal ulasan terbaru dari Google Play Store untuk setiap aplikasi di daftar `APPS` (`01_data_collection.py`). Bahasa dan negara: Indonesia. Rating disimpan, tetapi tidak dipakai sebagai label sentimen.
+Di PowerShell, dari folder proyek:
 
 ```powershell
-& "C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe" 01_data_collection.py --count 500
-```
+$env:PIPELINE_DATA_DIR="data_2"
+$env:PIPELINE_FIG_DIR="figures_2"
 
-`--count 500` berarti paling banyak 500 ulasan per aplikasi. `--apps 1 4 9` mengambil hanya nomor aplikasi tersebut (nomor mulai dari 1). `--append` menggabungkan dengan file yang sudah ada.
-
-**Luaran:** `data/01_raw_reviews.csv`
-
-**Untuk paper:** tulis jumlah aplikasi, jumlah ulasan, periode tanggal (`at`), dan bahwa unit analisis adalah satu ulasan berbahasa Indonesia. Daftar aplikasi adalah kerangka pemilihan layanan pemerintah yang tersedia di Play Store dan punya ulasan, bukan daftar resmi sembilan aplikasi prioritas SPBE.
-
-## 02 — Preprocessing
-
-**Menjawab bagian paper:** menyiapkan korpus sebelum klasifikasi. Slide meminta hapus duplikat, buang karakter tidak valid, dan normalisasi teks.
-
-**Yang dilakukan:**
-
-1. Buang ulasan tanpa teks dan duplikat `reviewId`.
-2. Buang ulasan yang terlalu pendek.
-3. Buat dua versi teks:
-   - `text_light`: URL, emoji, dan karakter aneh dibuang; huruf besar-kecil dipertahankan. Dipakai LLM agar nuansa kalimat tetap ada.
-   - `text_clean`: huruf kecil, slang diringkas (`gak` menjadi `tidak`), huruf berulang diringkas. Dipakai IndoBERT, K-Means, LDA, dan ekstraksi isu.
-4. Ambil sampel acak sampai 300 ulasan menjadi template label manual.
-
-```powershell
+& "C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe" 01_data_collection.py --count 1000
 & "C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe" 02_preprocessing.py
-```
-
-**Luaran:**
-
-- `data/02_clean_reviews.csv` — korpus yang dipakai semua langkah berikutnya
-- `data/02_gold_template.csv` — lembar label manual, masih kosong
-
-**Untuk paper:** laporkan jumlah ulasan sebelum dan sesudah pembersihan (tercetak di terminal) serta bahwa normalisasi slang dilakukan karena ulasan Play Store informal.
-
-## Label manual (`gold_sample`) — isi sebelum mengklaim akurasi
-
-File ini **tidak** diperlukan agar 03 dan 05 selesai. File ini diperlukan jika paper melaporkan akurasi atau macro F1.
-
-1. Buka `data/02_gold_template.csv`.
-2. Isi kolom `gold_sentiment` dengan persis salah satu: `Positive`, `Neutral`, atau `Negative`. Jangan menyalin rating bintang.
-3. Simpan salinannya sebagai `data/gold_sample.csv`.
-
-Saat 03a, 03b, 03c, atau 05 dijalankan ulang, skrip membandingkan prediksi dengan label ini dan menulis confusion matrix. Kesepakatan Cohen's kappa di langkah 05 adalah kesepakatan **antar-metode**, bukan kesepakatan dua orang anotator. Kolom label manusia di file ini hanya satu.
-
-## 03 — Klasifikasi sentimen (RQ2)
-
-Tiga metode memberi label `Positive`, `Neutral`, atau `Negative` pada ulasan yang sama. Perbedaan label inilah bahan RQ2.
-
-### 03a — IndoBERT (supervised)
-
-Model bahasa Indonesia yang sudah dilatih untuk sentimen. Kode ini tidak melatih ulang model; ia hanya memprediksi.
-
-```powershell
 & "C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe" 03a_sentiment_indobert.py --batch-size 32
-```
-
-Di komputer tanpa GPU, kecilkan `--batch-size` (16 atau 8) jika memori habis. Unduhan model pertama kali butuh internet.
-
-**Luaran:** `data/03a_sentiment_indobert.csv` (kolom `sentiment_indobert`) dan `figures/03a_indobert_*.png`
-
-**Untuk paper:** sebut sebagai skenario Machine Learning supervised yang dipakai. Jangan menulis bahwa Naive Bayes atau SVM dijalankan. Grafik distribusi, komposisi per aplikasi, tren bulanan, dan kata teratas bisa masuk hasil deskriptif. Grafik "vs rating" hanya sanity check: rating bukan label kebenaran.
-
-### 03b — K-Means dan LDA (unsupervised)
-
-Dua analisis tanpa label awal:
-
-- **K-Means (k = 3)** mengelompokkan ulasan yang mirip secara TF-IDF. Klaster lalu diberi nama sentimen dengan leksikon kata positif/negatif: rata-rata terendah = Negative, tertinggi = Positive, tengah = Neutral. Rating tidak dipakai untuk menamai klaster.
-- **LDA** mencari topik tersembunyi (login, OTP, server, data, dan sebagainya). Ini bahan RQ1: isu apa yang mengelompok di ulasan.
-
-```powershell
 & "C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe" 03b_sentiment_unsup.py --topics 8
+& "C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe" 04_issue_extraction.py
+& "C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe" 05_quality_mapping.py --primary IndoBERT
 ```
 
-**Luaran:** `data/03b_sentiment_unsup.csv` (kolom `sentiment_unsup`, klaster, topik) dan `figures/03b_unsup_*.png`
+Tanpa GPU, kecilkan `--batch-size` IndoBERT (16 atau 8). Enam aplikasi mungkin tidak mencapai 1.000 ulasan karena stok Play Store terbatas.
 
-**Untuk paper:** baca kata kunci tiap topik LDA, lalu beri nama topik dengan bahasa sendiri (misalnya "kegagalan login"). Tulis bahwa penamaan sentimen klaster bergantung pada leksikon, sehingga hasil unsupervised perlu dicek ke `gold_sample` bila akurasi dilaporkan. Silhouette score yang tercetak menggambarkan kerapian klaster, bukan akurasi sentimen.
+### 01 — Data collection
 
-### 03c — IBM Granite lewat Replicate (LLM)
+Mengambil teks, rating, dan tanggal ulasan terbaru per aplikasi di daftar `APPS` (`01_data_collection.py`). Rating disimpan tetapi **tidak** dipakai sebagai label sentimen.
 
-Model membaca `text_light` dalam batch (default 20 ulasan) lewat prompt. Keluaran yang diminta: sentimen dan satu label isu (`Bug`, `Error`, `Login`, `Layout`, `Kode OTP`, `Menutup/Keluar Sendiri`, `Data/Informasi`, `Tidak Ada`).
+**Luaran:** `data_2/01_raw_reviews.csv`
 
-Replicate adalah layanan yang menjalankan Granite di server mereka. Token adalah kunci akun, sekaligus penanda bahwa pemanggilan ini berbayar. Tanpa token, skrip berhenti sebelum klasifikasi. Token dibuat di [replicate.com/account/api-tokens](https://replicate.com/account/api-tokens).
+### 02 — Preprocessing
 
-Di PowerShell, pada jendela yang sama dengan perintah run:
+1. Buang ulasan tanpa teks dan duplikat.
+2. Buat `text_clean` (huruf kecil, slang dinormalisasi, huruf berulang diringkas) untuk IndoBERT, K-Means, LDA, dan ekstraksi isu.
+3. Buat `text_light` (nuansa lebih utuh) untuk eksperimen LLM opsional.
+4. Ambil 300 ulasan acak → `02_gold_template.csv`.
+
+**Luaran:** `data_2/02_clean_reviews.csv`, `data_2/02_gold_template.csv`
+
+### Gold standard (`gold_sample.csv`) — wajib untuk angka akurasi/F1 di paper
+
+Paper: tiga penilai, label mayoritas, Fleiss’ κ = 0,82; **221** ulasan yang masih ada di korpus final dipakai evaluasi.
+
+1. Isi `gold_sentiment` dengan tepat: `Positive`, `Neutral`, atau `Negative`.
+2. Simpan sebagai `data_2/gold_sample.csv` (atau salin dari `data/gold_sample.csv` jika sudah ada).
+3. Jalankan ulang `03a` / `03b` / `05` agar confusion matrix dan macro-F1 tercetak.
+
+Cohen’s κ di langkah `05` antar IndoBERT dan K-Means adalah kesepakatan **antar-metode**, bukan antar-anotator.
+
+### 03a — IndoBERT (RQ2 supervised)
+
+**Luaran:** `data_2/03a_sentiment_indobert.csv`, `figures_2/03a_indobert_*.png`
+
+### 03b — K-Means + LDA (RQ2 unsupervised + bahan RQ1)
+
+- K-Means (k=3) pada TF-IDF + SVD; nama sentimen dari skor leksikon.
+- LDA 8 topik untuk tema laten (bahan RQ1).
+
+**Luaran:** `data_2/03b_sentiment_unsup.csv`, `figures_2/03b_unsup_*.png`
+
+### 03c — LLM Granite (opsional, di luar jawaban paper final)
 
 ```powershell
 $env:REPLICATE_API_TOKEN="r8_token_anda"
 & "C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe" 03c_sentiment_llm.py --limit 200
 ```
 
-`--limit 200` untuk uji coba. Hapus `--limit` bila seluruh korpus akan dikirim ke API. Cache ada di `data/03c_llm_cache.jsonl`: ulasan yang sudah berhasil tidak dipanggil ulang. Jangan menempel token ke chat, README, atau file yang di-commit.
+Hapus `--limit` hanya jika seluruh korpus akan dikirim ke API (berbayar). Cache: `03c_llm_cache.jsonl`. Jangan commit token.
 
-Pesan `No module named 'google.colab'` di laptop normal. Itu hanya jalur cadangan untuk secret Colab. Yang menentukan adalah `REPLICATE_API_TOKEN`.
+### 04 — Ekstraksi isu dan dimensi (RQ1)
 
-**Luaran:** `data/03c_sentiment_llm.csv` (kolom `sentiment_llm` dan `apk_label_llm`) dan `figures/03c_llm_*.png`
+Kamus regex multi-label pada `text_clean`. Dimensi informasi hanya ditandai jika ada kata aspek **dan** konteks data/informasi. Polaritas datang dari label sentimen langkah 03, bukan dari kamus.
 
-**Untuk paper:** sebut sebagai skenario AI Classification zero-shot. Model yang dijalankan hanya Granite 3.3 8B, bukan GPT-4o, Claude, atau Gemini. Jika `--limit` dipakai, tulis jumlah ulasan yang benar-benar diklasifikasi. Jangan membandingkan 176 ulasan LLM dengan 14 ribu ulasan IndoBERT seolah keduanya mencakup korpus yang sama.
+**Luaran:** `data_2/04_issues.csv`, `figures_2/04_issue_*.png`
 
-## 04 — Ekstraksi isu dan dimensi (RQ1)
-
-**Menjawab bagian paper:** menurunkan konstruk kualitas menjadi sinyal yang bisa dihitung di teks ulasan (slide "Dari Teori ke Data").
-
-**Yang dilakukan:** kamus regex pada `text_clean`, multi-label.
-
-- Isu aplikasi: Login, Kode OTP, Bug, Error, Menutup/Keluar Sendiri, Layout/UI, Performa, Keamanan/Privasi, Dukungan/CS, Data/Informasi.
-- Dimensi informasi hanya ditandai jika ulasan menyebut aspek itu **dan** konteks data/informasi (kata seperti data, informasi, NIK, status). Tujuannya: "aplikasinya sudah update" tidak dihitung sebagai ketepatan waktu informasi.
-- Dimensi layanan diturunkan dari isu: misalnya Login, OTP, Error, Bug, dan crash masuk Reliability; lag masuk Performance.
-
-Polaritas tidak ada di kamus. Kata "akurat" atau "salah" hanya menandai bahwa dimensi Accuracy disebut. Positif atau negatifnya datang dari label sentimen langkah 03. Ini mencegah skor dimensi otomatis jelek hanya karena kamusnya berisi keluhan.
-
-```powershell
-& "C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe" 04_issue_extraction.py
-```
-
-**Luaran:** `data/04_issues.csv` serta `figures/04_issue_1_top_isu.png` dan `figures/04_issue_2_heatmap_per_aplikasi.png`
-
-**Untuk paper (RQ1):** urutkan isu dari persentase yang tercetak di terminal. Itu jawaban "isu apa yang muncul". Lalu petakan isu dominan ke dimensi pada slide kualitas layanan. Contoh bacaan: Login tinggi berarti sinyal Reliability, bukan bukti bahwa server benar-benar down. Kamus belum divalidasi presisi/recall; tulis itu sebagai keterbatasan.
-
-## 05 — Quality mapping (RQ2 dan RQ3)
-
-**Menjawab bagian paper:** mengubah sentimen pada ulasan yang menyebut suatu dimensi menjadi skor persepsi.
-
-Skor pada ulasan yang menyebut dimensi itu:
+### 05 — Quality mapping (RQ2 & RQ3)
 
 ```text
-PQI  = (jumlah Positive - jumlah Negative) / n
-Skor = (PQI + 1) x 50
+PQI  = (jumlah Positive − jumlah Negative) / n
+Skor = (PQI + 1) × 50     # 50 = netral; rentang 0–100
 ```
 
-Skor 50 netral, di bawah 50 persepsi cenderung negatif, di atas 50 cenderung positif. Rentang 0–100.
+`--primary IndoBERT` untuk heatmap dan peringkat (klasifikator yang dipakai paper setelah RQ2). `--min-n 30` mengosongkan sel heatmap yang ulasannya terlalu sedikit.
 
-```powershell
-& "C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe" 05_quality_mapping.py --primary IndoBERT
-```
+**Luaran utama:**
 
-`--primary` memilih metode untuk heatmap dan peringkat aplikasi: `IndoBERT`, `Unsupervised`, atau `LLM (Granite)`. Jika file metode itu belum ada, skrip memakai metode yang tersedia. `--min-n 30` menyembunyikan sel yang ulasannya terlalu sedikit untuk ditampilkan di grafik. Angka tetap ada di CSV, dengan catatan `n<30 (tidak andal)`.
+| File | Dipakai untuk |
+|---|---|
+| `05_method_agreement.csv` | kappa / agreement antar-metode (RQ2) |
+| `05_method_vs_gold.csv` | akurasi & macro-F1 vs gold (RQ2) |
+| `05_quality_by_dimension.csv` | skor per dimensi (RQ1/RQ3) |
+| `05_quality_by_app_dimension.csv` | skor aplikasi × dimensi; filter Info Quality untuk RQ3 |
+| `figures_2/05_*.png` | kappa, batang skor, heatmap, peringkat |
 
-**Luaran:**
-
-| File | Isi | Dipakai untuk |
-|---|---|---|
-| `data/05_method_agreement.csv` | persen setuju dan Cohen's kappa antar-metode | RQ2 |
-| `data/05_method_vs_gold.csv` | akurasi dan macro F1 terhadap label manual, hanya jika `gold_sample.csv` ada | evaluasi model |
-| `data/05_quality_by_dimension.csv` | skor tiap dimensi per metode | RQ3 |
-| `data/05_quality_by_app_dimension.csv` | skor tiap aplikasi x dimensi | prioritas perbaikan per aplikasi |
-| `figures/05_*.png` | kappa, batang skor, heatmap, peringkat aplikasi | lampiran hasil |
-
-**Cara menulis RQ2:** bandingkan distribusi Positive/Neutral/Negative ketiga metode pada irisan ulasan yang sama. Kappa mendekati 1 berarti metode sepakat; mendekati 0 berarti labelnya berbeda. Jelaskan perbedaan itu dari sifat metode: IndoBERT memakai pola model bahasa, K-Means memakai kemiripan kata lalu leksikon, Granite memakai instruksi prompt.
-
-**Cara menulis RQ3:** ambil skor dimensi informasi (Accuracy, Relevance, Completeness, Timeliness) sebagai indikator perceived information quality. Skor Reliability, Performance, Usability, Security & Trust, dan Support adalah perceived service quality, bukan kualitas informasi. Sel dengan n kecil jangan dijadikan temuan utama. Satu ulasan yang menyebut dua dimensi menerima polaritas yang sama untuk keduanya, karena sentimen dihitung per ulasan, bukan per aspek. Tulis keterbatasan ini.
-
-Jika langkah 05 berhenti dengan `04_issues.csv tidak ditemukan`, jalankan langkah 04 dulu. Jika berhenti dengan `Belum ada hasil sentimen`, jalankan minimal satu dari 03a, 03b, atau 03c.
-
-## Checklist jawaban paper
-
-1. **Metode.** Lima tahap di atas, sumber Play Store, tiga metode yang benar-benar dijalankan.
-2. **RQ1.** Persentase isu dari terminal langkah 04, nama topik LDA dari langkah 03b, lalu hubungkan ke dimensi Wang & Strong dan dimensi layanan.
-3. **RQ2.** Distribusi sentimen 03a/03b/03c dan tabel `05_method_agreement.csv`. Tambahkan macro F1 hanya setelah `gold_sample.csv` diisi dan skrip 03 serta 05 dijalankan ulang.
-4. **RQ3.** Skor di `05_quality_by_dimension.csv` dan peringkat aplikasi di `05_4_peringkat_aplikasi.png`. Pisahkan dimensi informasi dari dimensi layanan. Laporkan n tiap sel.
-5. **Keterbatasan.** Bukan App Store; bukan Naive Bayes/SVM/GPT-4o; kamus isu belum diuji presisi/recall; sentimen per ulasan, bukan per aspek; LLM berbayar dan bisa mencakup subset jika `--limit` dipakai.
+**RQ3 di paper:** bandingkan aplikasi dengan Skor IQ (Info Quality gabungan, n≥30) tertinggi dan terendah, lalu baca keluhan negatif terkait data (identitas tidak cocok, data hilang setelah update, status tidak diperbarui).
 
 ## Google Colab
 
-Environment laptop tidak bisa disalin. Unggah semua file `.py` ke satu folder Colab, lalu:
+Pakai notebook [`colab_pipeline.ipynb`](colab_pipeline.ipynb):
 
-```python
-!pip install -r requirements.txt
-%run 01_data_collection.py --count 500
-%run 02_preprocessing.py
-%run 03a_sentiment_indobert.py --batch-size 64
-%run 03b_sentiment_unsup.py --topics 8
-%run 04_issue_extraction.py
-%run 05_quality_mapping.py --primary IndoBERT
-```
+1. Runtime → GPU (T4) untuk IndoBERT.
+2. Mount Drive / unggah file `.py` + `requirements.txt`.
+3. Set `MODE = "putaran2"` di sel mode data.
+4. Jalankan `01` → `05` berurutan.
+5. Salin `data_2/` dan `figures_2/` ke Drive sebelum runtime reset.
 
-Untuk 03c, simpan token Replicate sebagai secret Colab bernama `api_token`, lalu `%run 03c_sentiment_llm.py --limit 200`. Runtime GPU membantu 03a. File `data/` dan `figures/` hilang jika runtime direset; salin ke Drive sebelum sesi ditutup.
+## Checklist selaras paper
+
+1. **Metode.** Play Store, 33 app, IndoBERT + K-Means/LDA, kamus dimensi, skor PQI.
+2. **RQ1.** % isu dari `04`, topik LDA dari `03b`, % dan skor Accuracy / Relevance / Completeness / Timeliness; pisahkan dari Reliability layanan.
+3. **RQ2.** Distribusi label + evaluasi vs gold (221); laporkan bahwa K-Means tidak layak sebagai klasifikator sentimen utama.
+4. **RQ3.** Peringkat Skor IQ (n≥30) + substansi keluhan pada app terburuk; implikasi tata kelola data (steward, Satu Data, indikator pelengkap SPBE).
+5. **Keterbatasan.** Hanya Play Store; jendela waktu antar-app tidak setara; gold netral kecil (n=21); kamus belum diuji presisi/recall; sentimen per ulasan bukan per aspek; LLM bukan bagian temuan final.
+
+## Sitasi singkat model & teori (seperti di paper)
+
+- Wang & Strong (1996) — dimensi kualitas data / informasi  
+- DeLone & McLean — kualitas informasi & kepuasan  
+- IndoBERT / IndoLEM, IndoNLU — model bahasa Indonesia  
+- Model inferensi: `mdhugol/indonesia-bert-sentiment-classification`
