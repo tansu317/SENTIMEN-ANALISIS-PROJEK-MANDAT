@@ -1,0 +1,9 @@
+﻿subset,method,n,accuracy,macro_f1
+Semua,IndoBERT,1000,0.832,0.721
+Semua,K-Means,1000,0.653,0.458
+3/3 sepakat,IndoBERT,782,0.899,0.729
+3/3 sepakat,K-Means,782,0.746,0.497
+Label awal (manusia),IndoBERT,300,0.843,0.695
+Label awal (manusia),K-Means,300,0.66,0.452
+Pra-anotasi AI,IndoBERT,700,0.827,0.728
+Pra-anotasi AI,K-Means,700,0.65,0.46

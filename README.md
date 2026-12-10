@@ -62,6 +62,7 @@ requirements.txt
 paper/                      # naskah PDF final
 data_2/                     # luaran korpus final (~28k) — selaras paper
 figures_2/                  # grafik korpus final
+data_3/ , figures_3/        # korpus sama dengan data_2, gold 1.000 (221 manusia + 779 AI)
 data/ , figures/            # putaran awal (~14k); boleh diabaikan untuk replikasi paper
 ```
 
@@ -71,6 +72,7 @@ Folder luaran dipilih lewat env (lihat `common.py`):
 |---|---|---|
 | Putaran paper (disarankan) | `PIPELINE_DATA_DIR=data_2`, `PIPELINE_FIG_DIR=figures_2` | `--count 1000` |
 | Putaran awal | default `data/`, `figures/` | `--count 500` |
+| Putaran 3 (gold 1.000) | `PIPELINE_DATA_DIR=data_3`, `PIPELINE_FIG_DIR=figures_3` | salin raw dari `data_2`, lewati 01 |
 
 ## Urutan kerja
 
@@ -124,19 +126,73 @@ Mengambil teks, rating, dan tanggal ulasan terbaru per aplikasi di daftar `APPS`
 1. Buang ulasan tanpa teks dan duplikat.
 2. Buat `text_clean` (huruf kecil, slang dinormalisasi, huruf berulang diringkas) untuk IndoBERT, K-Means, LDA, dan ekstraksi isu.
 3. Buat `text_light` (nuansa lebih utuh) untuk eksperimen LLM opsional.
-4. Ambil 300 ulasan acak → `02_gold_template.csv`.
+4. Buat / perluas gold sample (`--gold-n`, opsional `--keep-gold`).
 
-**Luaran:** `data_2/02_clean_reviews.csv`, `data_2/02_gold_template.csv`
+**Luaran:** `data_2/02_clean_reviews.csv`, `data_2/02_gold_template.csv`, `data_2/gold_sample.csv`
 
-### Gold standard (`gold_sample.csv`) — wajib untuk angka akurasi/F1 di paper
+### Gold standard (`gold_sample.csv`) — wajib untuk angka akurasi/F1
 
-Paper: tiga penilai, label mayoritas, Fleiss’ κ = 0,82; **221** ulasan yang masih ada di korpus final dipakai evaluasi.
+**Di paper final:** 300 ulasan dilabeli 3 anotator (Fleiss’ κ = 0,82); **221** di antaranya ada di korpus 27.774 dan dipakai Tabel II.
 
-1. Isi `gold_sentiment` dengan tepat: `Positive`, `Neutral`, atau `Negative`.
-2. Simpan sebagai `data_2/gold_sample.csv` (atau salin dari `data/gold_sample.csv` jika sudah ada).
-3. Jalankan ulang `03a` / `03b` / `05` agar confusion matrix dan macro-F1 tercetak.
+**Perluasan ke 1.000 (siap anotasi lanjutan):** 300 label lama dipertahankan; 700 ulasan baru ditambah secara terstratifikasi menurut rating (mid-rating 2–4 diprioritaskan agar peluang netral lebih besar). Backup 300 lama: `data_2/gold_sample_backup_300.csv`.
 
-Cohen’s κ di langkah `05` antar IndoBERT dan K-Means adalah kesepakatan **antar-metode**, bukan antar-anotator.
+```powershell
+$env:PIPELINE_DATA_DIR="data_2"
+$env:PIPELINE_FIG_DIR="figures_2"
+& "C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe" 02_preprocessing.py --expand-gold-only --gold-n 1000 --keep-gold
+```
+
+1. Buka `data_2/gold_sample.csv` (atau `02_gold_template.csv`).
+2. Isi `gold_sentiment` kosong dengan tepat: `Positive`, `Neutral`, atau `Negative`.
+3. Idealnya 2–3 anotator + mayoritas (seperti paper); jangan menyalin rating bintang.
+4. Setelah label baru terisi, evaluasi ulang (prediksi IndoBERT/K-Means sudah ada di CSV, tidak perlu inferensi ulang):
+
+```powershell
+$env:PIPELINE_DATA_DIR="data_2"; $env:PIPELINE_FIG_DIR="figures_2"
+& "C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe" 05_quality_mapping.py --primary IndoBERT
+```
+
+Cohen’s κ di langkah `05` antar IndoBERT dan K-Means adalah kesepakatan **antar-metode**, bukan antar-anotator. Angka F1/akurasi baru (N>221) baru berubah setelah 700 baris kosong dilabeli.
+
+### Putaran 3 (`data_3/`, `figures_3/`) — gold 1.000 ulasan
+
+Korpus sama persis dengan `data_2` (`01_raw_reviews.csv` disalin, bukan scrape ulang, agar `reviewId` gold tidak hilang). Gold sample berisi 1.000 ulasan yang **semuanya ada di korpus** 27.774. Kolom `sumber_label` menunjukkan asal setiap label:
+
+| `sumber_label` | n | Negative | Neutral | Positive |
+|---|---|---|---|---|
+| `manusia: 3 penilai (paper)` | 221 | 121 | 21 | 79 |
+| `AI: Cursor agent (belum divalidasi manusia)` | 779 | 385 | 78 | 316 |
+| **Total** | **1.000** | **506** | **99** | **395** |
+
+779 label AI terdiri atas 700 baris yang sebelumnya kosong ditambah 79 sampel pengganti untuk label manusia yang `reviewId`-nya tidak ada di korpus. Label AI diberikan hanya dari teks ulasan (tanpa rating bintang dan tanpa prediksi model), dalam urutan acak.
+
+> **Penting untuk paper:** label AI **bukan** anotasi manusia. Jangan menyebutnya gold standard manusia dan jangan memasukkannya ke Fleiss’ κ. Laporkan metrik terpisah (manusia n=221, AI n=779, gabungan n=1.000), atau validasi label AI dengan anotator manusia terlebih dahulu.
+
+LLM (03c) tidak dijalankan di putaran ini.
+
+Hasil evaluasi (`data_3`):
+
+| Subset gold | n | Metode | Akurasi | Macro-F1 | F1 Pos / Net / Neg |
+|---|---|---|---|---|---|
+| Manusia (paper) | 221 | IndoBERT | 0,851 | 0,724 | 0,95 / 0,33 / 0,89 |
+| Manusia (paper) | 221 | K-Means | 0,371 | 0,325 | 0,14 / 0,20 / 0,63 |
+| Label AI | 779 | IndoBERT | 0,832 | 0,726 | 0,94 / 0,38 / 0,86 |
+| Label AI | 779 | K-Means | 0,356 | 0,329 | 0,17 / 0,18 / 0,63 |
+| Gabungan | 1.000 | IndoBERT | 0,836 | 0,726 | 0,94 / 0,37 / 0,87 |
+| Gabungan | 1.000 | K-Means | 0,359 | 0,328 | 0,17 / 0,18 / 0,63 |
+
+Kappa IndoBERT–K-Means tetap 0,10 (n=27.774). Subset manusia identik dengan Tabel II paper, sehingga korpus `data_3` terbukti sama dengan `data_2`.
+
+```powershell
+$env:PIPELINE_DATA_DIR="data_3"; $env:PIPELINE_FIG_DIR="figures_3"
+& "C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe" 02_preprocessing.py
+& "C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe" 03a_sentiment_indobert.py --batch-size 32
+& "C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe" 03b_sentiment_unsup.py --topics 8
+& "C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe" 04_issue_extraction.py
+& "C:\Users\ASUS\AppData\Local\Programs\Python\Python312\python.exe" 05_quality_mapping.py --primary IndoBERT
+```
+
+`02_preprocessing.py` tanpa `--keep-gold` hanya menulis template dan tidak menimpa `gold_sample.csv` yang sudah berlabel.
 
 ### 03a — IndoBERT (RQ2 supervised)
 
@@ -201,7 +257,7 @@ Pakai notebook [`colab_pipeline.ipynb`](colab_pipeline.ipynb):
 2. **RQ1.** % isu dari `04`, topik LDA dari `03b`, % dan skor Accuracy / Relevance / Completeness / Timeliness; pisahkan dari Reliability layanan.
 3. **RQ2.** Distribusi label + evaluasi vs gold (221); laporkan bahwa K-Means tidak layak sebagai klasifikator sentimen utama.
 4. **RQ3.** Peringkat Skor IQ (n≥30) + substansi keluhan pada app terburuk; implikasi tata kelola data (steward, Satu Data, indikator pelengkap SPBE).
-5. **Keterbatasan.** Hanya Play Store; jendela waktu antar-app tidak setara; gold netral kecil (n=21); kamus belum diuji presisi/recall; sentimen per ulasan bukan per aspek; LLM bukan bagian temuan final.
+5. **Keterbatasan.** Hanya Play Store; jendela waktu antar-app tidak setara; gold netral kecil (n=21; di `data_3` menjadi 99 tetapi 78 di antaranya label AI); kamus belum diuji presisi/recall; sentimen per ulasan bukan per aspek; LLM bukan bagian temuan final.
 
 ## Sitasi singkat model & teori (seperti di paper)
 

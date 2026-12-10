@@ -1,0 +1,3 @@
+method,n_gold,accuracy,macro_f1
+IndoBERT,1000,0.832,0.7208390208890793
+Unsupervised,1000,0.653,0.45782451970469323
